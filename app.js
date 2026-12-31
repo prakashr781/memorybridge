@@ -31,20 +31,23 @@ function save() {
 
 /* push the active portal's full document to Supabase (debounced) */
 const syncTimers = {};
-function syncPortal(code) {
+function syncPortal(code, immediate) {
   if (!ME || DEMO) return;
   clearTimeout(syncTimers[code]);
-  syncTimers[code] = setTimeout(async () => {
+  const push = async () => {
     const p = DB.portals[code];
     if (!p) return;
-    try {
-      await sb.from('portals').upsert(
-        { code, name: p.name, data: p, updated_at: new Date().toISOString() },
-        { onConflict: 'code' }
-      );
-    } catch (e) { /* offline — local cache keeps working */ }
-  }, 600);
+    const { error } = await sb.from('portals')
+      .update({ name: p.name, data: p, updated_at: new Date().toISOString() })
+      .eq('code', code);
+    if (error) console.warn('portal sync failed:', error.message);
+  };
+  if (immediate) { push(); return; }
+  syncTimers[code] = setTimeout(push, 400);
 }
+window.addEventListener('pagehide', () => {
+  if (DB.session?.portal) syncPortal(DB.session.portal, true);
+});
 
 async function loadProfile(user) {
   const { data } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
@@ -553,11 +556,17 @@ async function cloudCreatePortal(name, elder) {
   const code = newPortal(name, elder);
   const p = DB.portals[code];
   p.members.push({ name: ME.name, email: ME.email, role: 'Owner' });
+  // membership first — the portal insert's RETURNING needs the select policy to pass
+  const { error: mErr } = await sb.from('portal_members')
+    .insert({ user_id: ME.id, portal_code: code, role: 'Owner', name: ME.name, email: ME.email });
+  if (mErr) { delete DB.portals[code]; return null; }
   const { error } = await sb.from('portals')
     .insert({ code, name, owner_id: ME.id, data: p });
-  if (error) { delete DB.portals[code]; return null; }
-  await sb.from('portal_members')
-    .insert({ user_id: ME.id, portal_code: code, role: 'Owner', name: ME.name, email: ME.email });
+  if (error) {
+    delete DB.portals[code];
+    await sb.from('portal_members').delete().eq('user_id', ME.id).eq('portal_code', code);
+    return null;
+  }
   MY_CODES.push(code);
   return code;
 }
@@ -579,6 +588,7 @@ async function cloudJoinPortal(code) {
 
 function signOut() {
   stopSound();
+  if (DB.session?.portal) syncPortal(DB.session.portal, true);
   if (!DEMO) sb.auth.signOut();
   ME = null; MY_CODES = []; DEMO = false;
   DB = { portals: {}, session: null };
