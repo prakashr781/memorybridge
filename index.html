@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemoryBridge — Gentle Dementia Care</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=13" />
+</head>
+<body>
+
+
+  <!-- ═══════════════ AUTH / ONBOARDING (rendered by JS) ═══════════════ -->
+  <section id="auth-screen" class="screen active"></section>
+
+  <!-- ═══════════════ APP SHELL ═══════════════ -->
+  <section id="app-shell" class="screen">
+    <header class="topbar">
+      <button class="portal-btn" id="portal-btn" title="Switch portal">
+        <span class="topbar-flower">🧠</span>
+        <span class="portal-text">
+          <span class="topbar-title">MemoryBridge</span>
+          <span class="topbar-sub" id="portal-name">Portal</span>
+        </span>
+        <span class="portal-caret">▾</span>
+      </button>
+
+      <nav class="view-switch" id="view-switch" aria-label="Choose view">
+        <button class="vs-btn" data-view="elderly">👵 <span>Older person</span></button>
+        <button class="vs-btn" data-view="caregiver">👩‍⚕️ <span>Caregiver</span></button>
+        <button class="vs-btn" data-view="family">👨‍👩‍👧 <span>Family</span></button>
+      </nav>
+
+      <button class="gear-btn" id="gear-btn" title="Settings">⚙️</button>
+    </header>
+
+    <main id="view-area"></main>
+  </section>
+
+  <!-- ═══════════════ GENERIC SHEET / MODAL ═══════════════ -->
+  <div id="sheet-overlay" class="overlay hidden">
+    <div class="sheet" id="sheet-box"></div>
+  </div>
+
+  <!-- ═══════════════ SOS OVERLAY ═══════════════ -->
+  <div id="sos-overlay" class="overlay hidden">
+    <div class="sos-card">
+      <div class="sos-heart">💗</div>
+      <h2 id="sos-title">Are you okay?</h2>
+      <p id="sos-text">Tap the button below and your family will come right away.</p>
+      <button id="sos-confirm" class="sos-confirm">YES, I need help</button>
+      <button id="sos-cancel" class="sos-cancel">I'm okay — close</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════ REMINDER OVERLAY ═══════════════ -->
+  <div id="reminder-overlay" class="overlay hidden">
+    <div class="reminder-card">
+      <div class="reminder-emoji" id="reminder-emoji">⏰</div>
+      <h2 id="reminder-title">Reminder</h2>
+      <p id="reminder-text"></p>
+      <button class="sos-confirm" id="reminder-done">Done ✓</button>
+      <button class="sos-cancel" id="reminder-later">Remind me later</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════ PIN PAD OVERLAY ═══════════════ -->
+  <div id="pin-overlay" class="overlay hidden">
+    <div class="pin-card">
+      <h2 id="pin-title">Enter PIN</h2>
+      <p id="pin-sub" class="pin-sub"></p>
+      <div class="pin-dots" id="pin-dots"></div>
+      <div class="pin-pad" id="pin-pad"></div>
+      <button class="sos-cancel" id="pin-cancel">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════ TOAST ═══════════════ -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js?v=13"></script>
+</body>
+</html>
