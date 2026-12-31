@@ -37,12 +37,16 @@ function syncPortal(code, immediate) {
   const push = async () => {
     const p = DB.portals[code];
     if (!p) return;
-    const { error } = await sb.from('portals')
+    const { data: rows, error } = await sb.from('portals')
       .update({ name: p.name, data: p, updated_at: new Date().toISOString() })
-      .eq('code', code);
+      .eq('code', code)
+      .select('code');
     if (error) {
       console.warn('portal sync failed:', error.message);
       if (!syncPortal._warned) { syncPortal._warned = true; toast('Could not save to cloud: ' + error.message); }
+    } else if (!rows?.length) {
+      console.warn('portal sync matched 0 rows for', code);
+      if (!syncPortal._warned) { syncPortal._warned = true; toast('Could not save to cloud: portal missing — re-run schema.sql'); }
     }
   };
   if (immediate) { push(); return; }
