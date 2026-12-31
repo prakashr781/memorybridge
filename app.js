@@ -40,7 +40,10 @@ function syncPortal(code, immediate) {
     const { error } = await sb.from('portals')
       .update({ name: p.name, data: p, updated_at: new Date().toISOString() })
       .eq('code', code);
-    if (error) console.warn('portal sync failed:', error.message);
+    if (error) {
+      console.warn('portal sync failed:', error.message);
+      if (!syncPortal._warned) { syncPortal._warned = true; toast('Could not save to cloud: ' + error.message); }
+    }
   };
   if (immediate) { push(); return; }
   syncTimers[code] = setTimeout(push, 400);
@@ -857,7 +860,8 @@ function openSettings() {
       <input id="st-pin" inputmode="numeric" maxlength="4" value="${esc(s.pin)}" placeholder="Leave empty for no PIN" />
     </div>
     <button class="btn btn-pink btn-big btn-block" onclick="saveSettings()">Save settings</button>
-    <button class="btn btn-danger btn-block" onclick="signOut()">Sign out</button>`);
+    <button class="btn btn-danger btn-block" onclick="signOut()">Sign out</button>
+    <p class="list-sub" style="text-align:center;margin-top:12px">${DEMO ? 'Demo mode — data is not saved to cloud' : `Signed in as ${esc(ME?.email || '')} · cloud sync on`}</p>`);
 }
 function saveSettings() {
   const p = P(), s = p.settings;
